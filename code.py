@@ -32,10 +32,24 @@ def VvdW (T: float, P, R, cas_number, Tc, Pc) -> np.complex128:
     #P [Pa], T [K]
     coef = [P, -P*b - R*T, a, -a*b]
     v = np.roots(coef)
-    return  v[np.isclose(v.imag, 0)][0] #[m**3/mol]
+    return  v[np.isclose(v.imag, 0)] #[m**3/mol]
 
 
-# def clapeyronP(cas_number, T1, P1, T2, Tc, Pc):     
+def graph(series):
+    # [substance] = [[Z(p1, T1), Z(p2, T1), Z(p3, T1), ..... ],[Z(p1, T2), Z(p2, T2), Z(p3, T2), ..... ],[],[],[]] = len(T)
+    plt.xlabel("Reduced Pressure (P/Ptriple)")
+    plt.ylabel("Compressibility Factor Z")
+    shapes = ['o','-', '^', 'D', 'v', 'p', '*', 'h', 'x', '+', '<', '>','\'']
+    index = -1
+    for substance in series.keys():
+        index += 1
+        for ttr in series[substance].keys():
+            plt.plot(series[substance][ttr].keys(), series[substance][ttr].values(),  label=f"Tr={ttr}", shape=shapes[index])
+            
+
+
+        
+
     
 
 
@@ -55,13 +69,24 @@ def main():
         Ptriple = chemicals.Pt(cas_number)
         Tc = chemicals.Tc(cas_number)  # [K]
         Pc = chemicals.Pc(cas_number)  # [Pa]
+        values = {}
         for ttr in Ttr:
             T = ttr * Ttriple
+            Z = []
             for ptr in Ptr:
                 P = ptr * Ptriple
-                Z = []
-                Z = P*V / R*T #el volumen lo puedo sacar de NIST, y ya tendria todo, entonces podria calcular el Z, y asi   
-                
+                V = VvdW(T, P, R, cas_number, Tc, Pc)
+                if len(V) > 1:
+                    Z.append((P*V[0]/(R*T)))
+                    Z.append((P*V[2]/(R*T)))
+                else:
+                    Z.append((P*V[0]/(R*T)))
+            values[ttr] = {Ptr: Z}
+            #esto es dictionary nesting si. Entonces, Ptr, es la llave del Z. Pero esta
+        series[substance] = values
+    print(series)
+
+
 
 
                 
